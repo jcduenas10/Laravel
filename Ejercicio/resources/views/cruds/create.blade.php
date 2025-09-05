@@ -139,7 +139,6 @@
             <option value="Femenino">Femenino</option>
         </select>
 
-        
         <label for="correo">Correo:</label>
         <input type="email" id="correo" name="correo" placeholder="Correo" required>
 
