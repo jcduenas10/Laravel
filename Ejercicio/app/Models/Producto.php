@@ -11,8 +11,9 @@ class Producto extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    protected $fillable = ['codigo','nombre','descripcion','cantidad','precio'];
-
+    protected $fillable = ['codigo','nombre','descripcion','cantidad','precio','activo'];
+    protected $casts = ['precio' => 'decimal:2', 'activo' => 'boolean'];
+    
     public function ventas()
     {
         return $this->hasMany(Venta::class, 'producto_id', 'codigo');

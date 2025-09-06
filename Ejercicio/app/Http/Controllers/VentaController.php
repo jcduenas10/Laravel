@@ -21,7 +21,7 @@ class VentaController extends Controller
     public function create()
     {
         // Para el select con info visible de stock
-        $productos = Producto::orderBy('nombre')->get(['codigo','nombre','cantidad','precio']);
+        $productos = Producto::where('activo', true)->orderBy('nombre')->get(['codigo','nombre','cantidad','precio']);
         return view('ventas.create', compact('productos'));
     }
 
@@ -39,6 +39,10 @@ class VentaController extends Controller
             if ($data['cantidad_vendida'] > $producto->cantidad) {
                 abort(422, 'No hay stock suficiente.');
             }
+            if (!$producto->activo) {
+                abort(422, 'El producto está deshabilitado y no se puede vender.');
+            }
+
 
             $precio = $producto->precio;
             $total  = $precio * $data['cantidad_vendida'];

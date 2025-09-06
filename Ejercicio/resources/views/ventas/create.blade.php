@@ -1,51 +1,65 @@
 @extends('plantilla')
 @section('content')
-<h2>Registrar venta</h2>
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <h2 class="mb-3">Registrar venta</h2>
 
-<form method="POST" action="{{ route('ventas.store') }}" id="frmVenta">
-@csrf
-<label>Producto
-  <select name="producto_id" id="selProducto" required>
-    <option value="">-- Seleccione --</option>
-    @foreach($productos as $p)
-      <option value="{{ $p->codigo }}"
-        data-stock="{{ $p->cantidad }}"
-        data-precio="{{ $p->precio }}">
-        {{ $p->codigo }} — {{ $p->nombre }}
-      </option>
-    @endforeach
-  </select>
-</label>
+    <form method="POST" action="{{ route('ventas.store') }}" class="card card-body shadow-sm" id="frmVenta">
+      @csrf
+      <div class="mb-3">
+        <label class="form-label">Producto</label>
+        <select name="producto_id" id="selProducto" class="form-select" required>
+          <option value="">-- Seleccione --</option>
+          @foreach($productos as $p)
+            <option value="{{ $p->codigo }}" data-stock="{{ $p->cantidad }}" data-precio="{{ $p->precio }}">
+              {{ $p->codigo }} — {{ $p->nombre }}
+            </option>
+          @endforeach
+        </select>
+        <div id="info" class="form-text"></div>
+      </div>
 
-<div id="info" style="margin:.5rem 0; font-size:.9rem;"></div>
+      <div class="mb-3">
+        <label class="form-label">Cantidad a vender</label>
+        <input type="number" min="1" name="cantidad_vendida" id="txtCantidad" class="form-control" required>
+      </div>
 
-<label>Cantidad a vender
-  <input type="number" min="1" name="cantidad_vendida" id="txtCantidad" required>
-</label>
+      <div class="mb-2">
+        <span class="text-muted">Total:</span>
+        <strong id="lblTotal">0,00</strong>
+      </div>
 
-<p>Total: <strong id="lblTotal">0.00</strong></p>
+      <div class="d-flex gap-2 mt-2">
+        <a href="{{ route('ventas.index') }}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left-circle me-1"></i> Volver
+        </a>
+        <button class="btn btn-success ms-auto">
+          <i class="bi bi-bag-check me-1"></i> Registrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+@endsection
 
-<button>Registrar</button>
-</form>
-
-<p><a href="{{ route('ventas.index') }}">← Volver</a></p>
-
+@section('scripts')
 <script>
-const sel=document.getElementById('selProducto');
-const qty=document.getElementById('txtCantidad');
-const info=document.getElementById('info');
-const lbl=document.getElementById('lblTotal');
+  const sel=document.getElementById('selProducto');
+  const qty=document.getElementById('txtCantidad');
+  const info=document.getElementById('info');
+  const lbl=document.getElementById('lblTotal');
+  const nf  = new Intl.NumberFormat('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
 
-function updateInfo(){
-  const opt=sel.selectedOptions[0];
-  if(!opt){ info.textContent=''; lbl.textContent='0.00'; return; }
-  const stock=+opt.dataset.stock||0;
-  const precio=+opt.dataset.precio||0;
-  info.textContent=`Stock disponible: ${stock} | Precio unitario: ${precio.toFixed(2)}`;
-  const q=+qty.value||0;
-  lbl.textContent=(q*precio).toFixed(2);
-}
-sel.addEventListener('change',updateInfo);
-qty.addEventListener('input',updateInfo);
+  function updateInfo(){
+    const opt=sel.selectedOptions[0];
+    if(!opt){ info.textContent=''; lbl.textContent='0,00'; return; }
+    const stock=+opt.dataset.stock||0;
+    const precio=parseFloat(opt.dataset.precio)||0;
+    info.textContent=`Stock disponible: ${stock} | Precio unitario: ${nf.format(precio)}`;
+    const q=+qty.value||0;
+    lbl.textContent = nf.format(q*precio);
+  }
+  sel.addEventListener('change',updateInfo);
+  qty.addEventListener('input',updateInfo);
 </script>
 @endsection
